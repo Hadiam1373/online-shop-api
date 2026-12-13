@@ -56,55 +56,52 @@ async function main() {
 
   // 4) Category
   let category = await prisma.category.findFirst({
-    where: { name: "دسته‌گل و گل‌آرایی" },
+    where: { name: "قطعات پکیج و شوفاژ دیواری" },
   });
   if (!category) {
     category = await prisma.category.create({
       data: {
-        name: "دسته‌گل و گل‌آرایی",
-        description: "دسته‌گل‌های تازه برای هدیه و مناسبت‌های خاص",
+        name: "قطعات پکیج و شوفاژ دیواری",
+        description: "قطعات پکیج دیواری؛ سازگاری را با مدل دستگاه بررسی کنید",
       },
     });
-    console.log("Created category دسته‌گل و گل‌آرایی");
+    console.log("Created category قطعات پکیج و شوفاژ دیواری");
   }
 
-  let plantsCategory = await prisma.category.findFirst({
-    where: { name: "گیاهان آپارتمانی" },
+  let controlsCategory = await prisma.category.findFirst({
+    where: { name: "سنسور و قطعات کنترلی" },
   });
-  if (!plantsCategory) {
-    plantsCategory = await prisma.category.create({
+  if (!controlsCategory) {
+    controlsCategory = await prisma.category.create({
       data: {
-        name: "گیاهان آپارتمانی",
-        description: "گیاهان سبز برای خانه و محل کار",
+        name: "سنسور و قطعات کنترلی",
+        description: "حسگرها و قطعات کنترلی پکیج دیواری",
       },
     });
-    console.log("Created category گیاهان آپارتمانی");
+    console.log("Created category سنسور و قطعات کنترلی");
   }
 
   // 5) Product
   let product = await prisma.product.findFirst({
-    where: { name: "دسته‌گل رز صورتی" },
+    where: { name: "پمپ سیرکولاتور پکیج" },
   });
   if (!product) {
     product = await prisma.product.create({
       data: {
-        name: "دسته‌گل رز صورتی",
-        description: "دسته‌گلی دست‌ساز از رزهای صورتی برای تولد و سالگرد",
+        name: "پمپ سیرکولاتور پکیج",
+        description: "نمونهٔ نمایشی محصول؛ سازگاری و شماره فنی را با مدل دستگاه بررسی کنید.",
         price: 1890000,
         discountPrice: 1690000,
         stock: 20,
-        images: [
-          "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=85",
-        ],
+        images: [],
         categoryId: category.id,
         attributes: {
-          flower: "رز هلندی",
-          color: "صورتی",
-          occasion: "تولد و سالگرد",
+          componentType: "پمپ سیرکولاتور",
+          compatibility: "پیش از سفارش با مدل دستگاه تطبیق دهید",
         },
       },
     });
-    console.log("Created product دسته‌گل رز صورتی");
+    console.log("Created product پمپ سیرکولاتور پکیج");
   }
 
   // 6) Coupon
@@ -134,7 +131,7 @@ async function main() {
         userId: user.id,
         productId: product.id,
         rating: 5,
-        comment: "دسته‌گل تازه و بسیار زیبایی بود.",
+        comment: "نمونهٔ نظر برای فروشگاه قطعات پکیج.",
       },
     });
     console.log("Created review");
@@ -271,24 +268,21 @@ async function main() {
 
   // Add more products to wishlist
   let product2 = await prisma.product.findFirst({
-    where: { name: "باکس گل بهاری" },
+    where: { name: "شیر سه‌راهه پکیج" },
   });
   if (!product2) {
     product2 = await prisma.product.create({
       data: {
-        name: "باکس گل بهاری",
-        description: "ترکیبی رنگارنگ از گل‌های فصلی در باکس هدیه",
+        name: "شیر سه‌راهه پکیج",
+        description: "نمونهٔ نمایشی محصول؛ شماره فنی و سازگاری را با مدل دستگاه بررسی کنید.",
         price: 2490000,
         discountPrice: 2290000,
         stock: 18,
-        images: [
-          "https://images.unsplash.com/photo-1525310072745-f49212b5ac6d?auto=format&fit=crop&w=900&q=85",
-        ],
+        images: [],
         categoryId: category.id,
         attributes: {
-          flowers: "رز و ژربرا",
-          color: "ترکیبی",
-          occasion: "هدیه",
+          componentType: "شیر سه‌راهه",
+          compatibility: "پیش از سفارش با مدل دستگاه تطبیق دهید",
         },
       },
     });
@@ -304,29 +298,26 @@ async function main() {
         productId: product2.id,
       },
     });
-    console.log("Added باکس گل بهاری to wishlist");
+    console.log("Added شیر سه‌راهه پکیج to wishlist");
   }
 
-  // Add product 3 - Sunflower bouquet
+  // Add product 3 - Control board
   let product3 = await prisma.product.findFirst({
-    where: { name: "دسته‌گل آفتابگردان" },
+    where: { name: "برد کنترل پکیج دیواری" },
   });
   if (!product3) {
     product3 = await prisma.product.create({
       data: {
-        name: "دسته‌گل آفتابگردان",
-        description: "ترکیبی پرانرژی از آفتابگردان‌های تازه برای هدیه دادن",
+        name: "برد کنترل پکیج دیواری",
+        description: "نمونهٔ نمایشی محصول؛ شماره فنی و سازگاری را با مدل دستگاه بررسی کنید.",
         price: 1250000,
         discountPrice: 1150000,
         stock: 30,
-        images: [
-          "https://images.unsplash.com/photo-1597848212624-e6e8d9f3f5b5?auto=format&fit=crop&w=900&q=85",
-        ],
+        images: [],
         categoryId: category.id,
         attributes: {
-          flower: "آفتابگردان",
-          color: "زرد",
-          occasion: "تبریک و تشکر",
+          componentType: "برد کنترل",
+          compatibility: "پیش از سفارش با مدل دستگاه تطبیق دهید",
         },
       },
     });
@@ -342,26 +333,24 @@ async function main() {
         productId: product3.id,
       },
     });
-    console.log("Added دسته‌گل آفتابگردان to wishlist");
+    console.log("Added برد کنترل پکیج به wishlist");
   }
 
-  // Add product 4 - Indoor plant
+  // Add product 4 - NTC sensor
   let product4 = await prisma.product.findFirst({
-    where: { name: "گیاه آپارتمانی پتوس" },
+    where: { name: "سنسور NTC پکیج" },
   });
   if (!product4) {
     product4 = await prisma.product.create({
       data: {
-        name: "گیاه آپارتمانی پتوس",
-        description: "پتوس سبز و سرحال برای زیباتر کردن فضای خانه",
+        name: "سنسور NTC پکیج",
+        description: "نمونهٔ نمایشی محصول؛ مشخصات و اتصالات را با مدل دستگاه بررسی کنید.",
         price: 890000,
         discountPrice: 790000,
         stock: 40,
-        images: [
-          "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=900&q=85",
-        ],
-        categoryId: plantsCategory.id,
-        attributes: { plant: "پتوس", care: "آسان", placement: "فضای داخلی" },
+        images: [],
+        categoryId: controlsCategory.id,
+        attributes: { componentType: "سنسور NTC", compatibility: "پیش از سفارش با مدل دستگاه تطبیق دهید" },
       },
     });
   }
@@ -376,26 +365,24 @@ async function main() {
         productId: product4.id,
       },
     });
-    console.log("Added گیاه آپارتمانی پتوس to wishlist");
+    console.log("Added سنسور NTC پکیج to wishlist");
   }
 
-  // Add product 5 - Tulip bouquet
+  // Add product 5 - Boiler fan
   let product5 = await prisma.product.findFirst({
-    where: { name: "دسته‌گل لاله" },
+    where: { name: "فن پکیج دیواری" },
   });
   if (!product5) {
     product5 = await prisma.product.create({
       data: {
-        name: "دسته‌گل لاله",
-        description: "لاله‌های رنگارنگ و تازه برای هدیه‌ای بهاری",
+        name: "فن پکیج دیواری",
+        description: "نمونهٔ نمایشی محصول؛ شماره فنی و سازگاری را با مدل دستگاه بررسی کنید.",
         price: 1390000,
         discountPrice: 1290000,
         stock: 35,
-        images: [
-          "https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=900&q=85",
-        ],
+        images: [],
         categoryId: category.id,
-        attributes: { flower: "لاله", color: "ترکیبی", occasion: "بهار" },
+        attributes: { componentType: "فن", compatibility: "پیش از سفارش با مدل دستگاه تطبیق دهید" },
       },
     });
   }
@@ -410,29 +397,26 @@ async function main() {
         productId: product5.id,
       },
     });
-    console.log("Added دسته‌گل لاله to wishlist");
+    console.log("Added فن پکیج دیواری to wishlist");
   }
 
-  // Add product 6 - Monitor
+  // Add product 6 - Pressure switch
   let product6 = await prisma.product.findFirst({
-    where: { name: "ارکیده‌ی سفید" },
+    where: { name: "پرشر سوئیچ پکیج" },
   });
   if (!product6) {
     product6 = await prisma.product.create({
       data: {
-        name: "ارکیده‌ی سفید",
-        description: "ارکیده‌ی سفید و ظریف برای خانه یا هدیه‌ی رسمی",
+        name: "پرشر سوئیچ پکیج",
+        description: "نمونهٔ نمایشی محصول؛ شماره فنی و سازگاری را با مدل دستگاه بررسی کنید.",
         price: 1990000,
         discountPrice: 1890000,
         stock: 16,
-        images: [
-          "https://images.unsplash.com/photo-1566943384924-2e6a3d8f6c30?auto=format&fit=crop&w=900&q=85",
-        ],
+        images: [],
         categoryId: category.id,
         attributes: {
-          flower: "ارکیده",
-          color: "سفید",
-          placement: "فضای داخلی",
+          componentType: "پرشر سوئیچ",
+          compatibility: "پیش از سفارش با مدل دستگاه تطبیق دهید",
         },
       },
     });
@@ -448,7 +432,7 @@ async function main() {
         productId: product6.id,
       },
     });
-    console.log("Added ارکیده‌ی سفید to wishlist");
+    console.log("Added پرشر سوئیچ پکیج to wishlist");
   }
 
   console.log("Seeding complete");

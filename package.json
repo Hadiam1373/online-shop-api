@@ -9,6 +9,7 @@
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "db:seed": "node prisma/seed.js",
+    "db:seed-boiler-categories": "node scripts/seed-boiler-categories.js",
     "db:rebrand-flowers": "node scripts/rebrand-flower-catalog.js"
   },
   "keywords": [],

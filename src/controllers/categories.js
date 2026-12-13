@@ -4,7 +4,7 @@ const prisma = new PrismaClient();
 // Create category
 exports.createCategory = async (req, res, next) => {
   try {
-    const { name, description, parentId } = req.body;
+    const { name, description, image, parentId } = req.body;
 
     if (!name) {
       return res.status(400).json({ error: 'Category name is required' });
@@ -14,6 +14,7 @@ exports.createCategory = async (req, res, next) => {
       data: {
         name,
         description: description || null,
+        image: image || null,
         parentId: parentId || null,
       },
       include: {
@@ -102,7 +103,7 @@ exports.getCategoryById = async (req, res, next) => {
 exports.updateCategory = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { name, description, parentId } = req.body;
+    const { name, description, image, parentId } = req.body;
 
     // Check if category exists
     const category = await prisma.category.findUnique({ where: { id } });
@@ -120,6 +121,7 @@ exports.updateCategory = async (req, res, next) => {
       data: {
         name: name || category.name,
         description: description !== undefined ? description : category.description,
+        image: image !== undefined ? image || null : category.image,
         parentId: parentId !== undefined ? parentId : category.parentId,
       },
       include: {

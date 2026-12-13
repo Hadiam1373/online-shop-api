@@ -4,17 +4,17 @@ const prisma = new PrismaClient();
 
 async function main() {
   // Create categories
-  const bouquets = await prisma.category.create({
+  const boilerParts = await prisma.category.create({
     data: {
-      name: "دسته‌گل و گل‌آرایی",
-      description: "دسته‌گل‌های تازه برای هدیه و مناسبت‌های خاص",
+      name: "قطعات پکیج و شوفاژ دیواری",
+      description: "قطعات و لوازم پکیج دیواری؛ سازگاری را با مدل دستگاه بررسی کنید",
     },
   });
 
   const plants = await prisma.category.create({
     data: {
-      name: "گیاهان آپارتمانی",
-      description: "گیاهان سبز برای خانه و محل کار",
+      name: "سنسور و قطعات کنترلی",
+      description: "حسگرها و قطعات کنترلی پکیج دیواری",
     },
   });
 
@@ -22,46 +22,38 @@ async function main() {
   await prisma.product.createMany({
     data: [
       {
-        name: "دسته‌گل رز صورتی",
-        description: "دسته‌گلی دست‌ساز از رزهای صورتی برای تولد و سالگرد",
+        name: "پمپ سیرکولاتور پکیج",
+        description: "نمونهٔ نمایشی محصول؛ سازگاری و شماره فنی را با مدل دستگاه بررسی کنید.",
         price: 1890000,
         discountPrice: 1690000,
         stock: 20,
-        images: [
-          "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=85",
-        ],
-        categoryId: bouquets.id,
+        images: [],
+        categoryId: boilerParts.id,
         attributes: {
-          flower: "رز هلندی",
-          color: "صورتی",
-          occasion: "تولد و سالگرد",
+          componentType: "پمپ سیرکولاتور",
+          compatibility: "پیش از سفارش با مدل دستگاه تطبیق دهید",
         },
       },
       {
-        name: "دسته‌گل آفتابگردان",
-        description: "ترکیبی پرانرژی از آفتابگردان‌های تازه برای هدیه دادن",
+        name: "برد کنترل پکیج دیواری",
+        description: "نمونهٔ نمایشی محصول؛ شماره فنی و سازگاری را با مدل دستگاه بررسی کنید.",
         price: 1250000,
         stock: 30,
-        images: [
-          "https://images.unsplash.com/photo-1597848212624-e6e8d9f3f5b5?auto=format&fit=crop&w=900&q=85",
-        ],
-        categoryId: bouquets.id,
+        images: [],
+        categoryId: boilerParts.id,
         attributes: {
-          flower: "آفتابگردان",
-          color: "زرد",
-          occasion: "تبریک و تشکر",
+          componentType: "برد کنترل",
+          compatibility: "پیش از سفارش با مدل دستگاه تطبیق دهید",
         },
       },
       {
-        name: "گیاه آپارتمانی پتوس",
-        description: "پتوس سبز و سرحال برای زیباتر کردن فضای خانه",
+        name: "سنسور NTC پکیج",
+        description: "نمونهٔ نمایشی محصول؛ مشخصات و اتصالات را با مدل دستگاه بررسی کنید.",
         price: 890000,
         stock: 40,
-        images: [
-          "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=900&q=85",
-        ],
+        images: [],
         categoryId: plants.id,
-        attributes: { plant: "پتوس", care: "آسان", placement: "فضای داخلی" },
+        attributes: { componentType: "سنسور NTC", compatibility: "پیش از سفارش با مدل دستگاه تطبیق دهید" },
       },
     ],
   });

@@ -185,7 +185,27 @@ const deleteProduct = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    await prisma.product.delete({ where: { id } });
+    const deleted = await prisma.$transaction(async (transaction) => {
+      const orderItems = await transaction.orderItem.count({
+        where: { productId: id },
+      });
+
+      if (orderItems > 0) {
+        return false;
+      }
+
+      await transaction.product.delete({ where: { id } });
+      return true;
+    });
+
+    if (!deleted) {
+      return res.status(409).json({
+        message:
+          "Product cannot be deleted because it is included in existing orders.",
+        message_fa:
+          "این محصول در سفارش‌های ثبت‌شده وجود دارد و برای حفظ سوابق قابل حذف نیست. موجودی آن را صفر کنید تا از فروش خارج شود.",
+      });
+    }
 
     res.json({ message: "Product deleted successfully" });
   } catch (error) {

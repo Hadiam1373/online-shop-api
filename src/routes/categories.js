@@ -10,12 +10,14 @@ const router = express.Router();
 const createCategorySchema = Joi.object({
   name: Joi.string().required(),
   description: Joi.string().optional(),
+  image: Joi.string().max(2048).allow(null, "").optional(),
   parentId: Joi.string().optional(),
 });
 
 const updateCategorySchema = Joi.object({
   name: Joi.string().optional(),
   description: Joi.string().optional(),
+  image: Joi.string().max(2048).allow(null, "").optional(),
   parentId: Joi.string().optional(),
 });
 
