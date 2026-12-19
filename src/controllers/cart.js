@@ -157,10 +157,6 @@ exports.addToCart = async (req, res, next) => {
       return res.status(404).json({ error: "Product not found" });
     }
 
-    if (product.stock < quantity) {
-      return res.status(400).json({ error: "Insufficient stock" });
-    }
-
     // Get or create cart
     let cart = await prisma.cart.findFirst({ where: { userId } });
     if (!cart) {
@@ -176,12 +172,6 @@ exports.addToCart = async (req, res, next) => {
     if (existingItem) {
       // Update quantity
       const newQuantity = existingItem.quantity + quantity;
-      if (product.stock < newQuantity) {
-        return res
-          .status(400)
-          .json({ error: "Insufficient stock for requested quantity" });
-      }
-
       cartItem = await prisma.cartItem.update({
         where: { id: existingItem.id },
         data: { quantity: newQuantity },
@@ -239,10 +229,6 @@ exports.updateCartItem = async (req, res, next) => {
     }
 
     // Check stock
-    if (quantity > 0 && cartItem.product.stock < quantity) {
-      return res.status(400).json({ error: "Insufficient stock" });
-    }
-
     if (quantity === 0) {
       // Delete item if quantity is 0
       await prisma.cartItem.delete({ where: { id: cartItemId } });
@@ -293,10 +279,6 @@ exports.incrementCartItem = async (req, res, next) => {
     }
 
     // Check stock
-    if (cartItem.product.stock <= cartItem.quantity) {
-      return res.status(400).json({ error: "Insufficient stock" });
-    }
-
     await prisma.cartItem.update({
       where: { id: cartItemId },
       data: { quantity: cartItem.quantity + 1 },
@@ -384,10 +366,6 @@ exports.changeCartItemQuantityByType = async (req, res, next) => {
     }
 
     if (type === "increment") {
-      if (cartItem.product.stock <= cartItem.quantity) {
-        return res.status(400).json({ error: "Insufficient stock" });
-      }
-
       await prisma.cartItem.update({
         where: { id: cartItemId },
         data: { quantity: cartItem.quantity + 1 },

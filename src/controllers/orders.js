@@ -49,15 +49,6 @@ exports.createOrder = async (req, res, next) => {
       return res.status(400).json({ error: 'Cart is empty' });
     }
 
-    const unavailableItem = cart.cartItems.find(
-      (item) => item.product.stock < item.quantity,
-    );
-    if (unavailableItem) {
-      return res.status(409).json({
-        error: `Insufficient stock for ${unavailableItem.product.name}`,
-      });
-    }
-
     // Calculate total
     let subtotal = 0;
     let discount = 0;
@@ -103,24 +94,6 @@ exports.createOrder = async (req, res, next) => {
 
     const normalizedPostalCode = normalizeDigits(postalCode);
     const order = await prisma.$transaction(async (transaction) => {
-      for (const item of cart.cartItems) {
-        const stockUpdate = await transaction.product.updateMany({
-          where: {
-            id: item.product.id,
-            stock: { gte: item.quantity },
-          },
-          data: { stock: { decrement: item.quantity } },
-        });
-
-        if (stockUpdate.count !== 1) {
-          const error = new Error(
-            `Insufficient stock for ${item.product.name}`,
-          );
-          error.status = 409;
-          throw error;
-        }
-      }
-
       if (applicableCouponId) {
         await transaction.coupon.update({
           where: { id: applicableCouponId },

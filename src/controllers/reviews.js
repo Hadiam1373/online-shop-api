@@ -79,7 +79,7 @@ exports.createReview = async (req, res, next) => {
         productId,
         rating,
         comment: comment || null,
-        moderated: true, // Auto-approve reviews by default
+        moderated: false,
       },
       include: {
         user: { select: { id: true, firstName: true, lastName: true } },
@@ -303,9 +303,18 @@ exports.moderateReview = async (req, res, next) => {
       return res.status(404).json({ error: "Review not found" });
     }
 
+    if (!approve) {
+      await prisma.review.delete({ where: { id } });
+      return res.json({
+        id,
+        approved: false,
+        message: "Review rejected successfully",
+      });
+    }
+
     const updated = await prisma.review.update({
       where: { id },
-      data: { moderated: approve },
+      data: { moderated: true },
     });
 
     res.json(updated);
