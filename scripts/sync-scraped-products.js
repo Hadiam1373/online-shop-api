@@ -20,17 +20,38 @@ async function main() {
   const payload = JSON.parse(fs.readFileSync(payloadPath, "utf8"));
   const scrapedProducts = Array.isArray(payload.products) ? payload.products : [];
 
-  let category = await prisma.category.findFirst({
+  let defaultCategory = await prisma.category.findFirst({
     where: { name: "قطعات پکیج و شوفاژ دیواری" },
   });
 
-  if (!category) {
-    category = await prisma.category.create({
+  if (!defaultCategory) {
+    defaultCategory = await prisma.category.create({
       data: {
         name: "قطعات پکیج و شوفاژ دیواری",
         description: "قطعات و لوازم پکیج دیواری",
       },
     });
+  }
+
+  const categoryCache = new Map([[defaultCategory.name, defaultCategory]]);
+  for (const product of scrapedProducts) {
+    const categoryName =
+      typeof product.category === "string" && product.category.trim()
+        ? product.category.trim()
+        : defaultCategory.name;
+
+    if (!categoryCache.has(categoryName)) {
+      let category = await prisma.category.findFirst({ where: { name: categoryName } });
+      if (!category) {
+        category = await prisma.category.create({
+          data: {
+            name: categoryName,
+            description: `محصولات دسته ${categoryName}`,
+          },
+        });
+      }
+      categoryCache.set(categoryName, category);
+    }
   }
 
   const existingProducts = await prisma.product.findMany({
@@ -41,10 +62,19 @@ async function main() {
   let updated = 0;
   let availabilityNormalized = 0;
 
+  const updatedCategoryIds = new Set();
+
   await prisma.$transaction(async (transaction) => {
     for (const product of scrapedProducts) {
       if (!product.name) continue;
-      if (product.price === null || product.price === undefined) continue;
+      if (product.original_price === null || product.original_price === undefined) continue;
+
+      const categoryName =
+        typeof product.category === "string" && product.category.trim()
+          ? product.category.trim()
+          : defaultCategory.name;
+      const category = categoryCache.get(categoryName) || defaultCategory;
+      updatedCategoryIds.add(category.id);
 
       const existing = existingProducts.find((candidate) =>
         isSameSource(candidate.attributes, product) ||
@@ -62,6 +92,9 @@ async function main() {
         sourceProductId: product.product_id || existingAttributes.sourceProductId || null,
         sourceUrl: product.url || existingAttributes.sourceUrl || null,
         sourceName: "appbthc.ir",
+        category: categoryName,
+        originalPrice: product.original_price,
+        discountPercentage: product.discount_percentage || null,
       };
 
       const images =
@@ -75,7 +108,8 @@ async function main() {
           data: {
             name: product.name,
             description: product.description || null,
-            price: product.price,
+            price: product.original_price,
+            discountPrice: product.discount_price || null,
             stock: existing.stock > 0 ? existing.stock : 1,
             images,
             categoryId: category.id,
@@ -88,7 +122,8 @@ async function main() {
           data: {
             name: product.name,
             description: product.description || null,
-            price: product.price,
+            price: product.original_price,
+            discountPrice: product.discount_price || null,
             stock: 1,
             images,
             categoryId: category.id,
@@ -99,16 +134,18 @@ async function main() {
       }
     }
 
-    const normalized = await transaction.product.updateMany({
-      where: {
-        categoryId: category.id,
-        stock: 0,
-      },
-      data: {
-        stock: 1,
-      },
-    });
-    availabilityNormalized = normalized.count;
+    for (const categoryId of updatedCategoryIds) {
+      const normalized = await transaction.product.updateMany({
+        where: {
+          categoryId,
+          stock: 0,
+        },
+        data: {
+          stock: 1,
+        },
+      });
+      availabilityNormalized += normalized.count;
+    }
   });
 
   console.log(
