@@ -63,12 +63,18 @@ services:
       JWT_EXPIRES_IN: 15m
       JWT_REFRESH_EXPIRES_IN: 7d
       SALT_ROUNDS: 12
+      SCRAPER_ROOT: /host-project
+      SCRAPER_SYNC_API_URL: http://127.0.0.1:5000/internal/product-sync/import
+      SCRAPER_SYNC_SECRET: local-scraper-secret
+      PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/chromium
+      BROWSER_CHANNEL: ""
     ports:
       - "5000:5000"
     volumes:
       - ./src:/app/src
       - ./prisma:/app/prisma
       - ./.env:/app/.env:ro
+      - ..:/host-project
       - app_node_modules:/app/node_modules
     restart: always
     networks:

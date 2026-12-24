@@ -3,8 +3,10 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Install dumb-init, curl, bash, and OpenSSL 1.1 required by Prisma
-RUN apk add --no-cache dumb-init curl bash openssl
+# Install runtime tools and browser for the product scraper
+RUN apk add --no-cache dumb-init curl bash openssl python3 py3-pip chromium nss freetype harfbuzz ca-certificates ttf-freefont
+RUN python3 -m pip install --break-system-packages playwright
+ENV PUPPETEER_SKIP_DOWNLOAD=true
 
 # Copy package files
 COPY package*.json ./
@@ -22,11 +24,6 @@ RUN npx prisma generate
 # Create a non-root user
 RUN addgroup -g 1001 -S nodejs && adduser -S nodejs -u 1001
 
-# Set permissions
-RUN chown -R nodejs:nodejs /app
-
-USER nodejs
-
 # Expose port
 EXPOSE 5000
 
@@ -36,4 +33,4 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
 
 # Run the application with nodemon for development
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["sh", "-c", "npx prisma generate && npm run dev"]
+CMD ["sh", "-c", "npm install --include=dev && npx prisma generate && npm run dev"]
