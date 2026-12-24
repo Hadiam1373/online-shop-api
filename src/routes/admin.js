@@ -1,6 +1,7 @@
 const express = require('express');
 const { authenticate, authorize } = require('../middlewares/auth');
 const adminController = require('../controllers/admin');
+const productScraperController = require('../controllers/productScraper');
 
 const router = express.Router();
 
@@ -10,6 +11,10 @@ router.use(authorize(['ADMIN']));
 
 // Dashboard
 router.get('/dashboard/stats', adminController.getDashboardStats);
+
+// Product scraper update
+router.post('/products/update-scraper', productScraperController.startProductUpdate);
+router.get('/products/update-scraper/status', productScraperController.getProductUpdateStatus);
 
 // User management
 router.get('/users', adminController.getUsers);

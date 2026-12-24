@@ -127,6 +127,7 @@ app.use("/api/coupons", require("./routes/coupons"));
 app.use("/api/reviews", require("./routes/reviews"));
 app.use("/api/wishlist", require("./routes/wishlist"));
 app.use("/api/admin", require("./routes/admin"));
+app.use("/internal/product-sync", require("./routes/productSync"));
 
 // Error handling middleware
 app.use(require("./middlewares/errorHandler"));

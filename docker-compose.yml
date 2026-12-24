@@ -67,6 +67,7 @@ services:
       SCRAPER_SYNC_API_URL: http://127.0.0.1:5000/internal/product-sync/import
       SCRAPER_SYNC_SECRET: local-scraper-secret
       PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/chromium
+      PLAYWRIGHT_NODEJS_PATH: /usr/local/bin/node
       BROWSER_CHANNEL: ""
     ports:
       - "5000:5000"

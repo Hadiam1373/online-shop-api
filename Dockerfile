@@ -7,6 +7,7 @@ WORKDIR /app
 RUN apk add --no-cache dumb-init curl bash openssl python3 py3-pip chromium nss freetype harfbuzz ca-certificates ttf-freefont
 RUN python3 -m pip install --break-system-packages playwright
 ENV PUPPETEER_SKIP_DOWNLOAD=true
+ENV PLAYWRIGHT_NODEJS_PATH=/usr/local/bin/node
 
 # Copy package files
 COPY package*.json ./
