@@ -25,14 +25,22 @@ exports.createOrder = async (req, res, next) => {
       postalCode,
       deliveryNotes,
       shippingMethod,
+      latitude,
+      longitude,
+      houseNumber,
+      floor,
+      unit,
     } = req.body;
 
-    const isTehran = /^(تهران|tehran)$/i.test(province.trim());
-    if (isTehran && shippingMethod !== "TEHRAN_COURIER_COD") {
-      return res.status(400).json({ error: "برای تهران فقط پیک پس‌کرایه قابل انتخاب است." });
-    }
-    if (!isTehran && shippingMethod === "TEHRAN_COURIER_COD") {
-      return res.status(400).json({ error: "پیک فقط برای ارسال‌های تهران قابل انتخاب است." });
+    const shippingCosts = {
+      TIPAX: 20000,
+      PICKUP: 0,
+      BAR: 295000,
+      CHAPAR: 25000,
+    };
+    const shippingCost = shippingCosts[shippingMethod];
+    if (shippingCost === undefined) {
+      return res.status(400).json({ error: "نحوه ارسال نامعتبر است." });
     }
 
     const user = await prisma.user.findUnique({
@@ -99,7 +107,7 @@ exports.createOrder = async (req, res, next) => {
     }
 
     const tax = ((subtotal - discount) * 0.1);
-    const total = subtotal - discount + tax;
+    const total = subtotal - discount + tax + shippingCost;
 
     const normalizedPostalCode = normalizeDigits(postalCode);
     const order = await prisma.$transaction(async (transaction) => {
@@ -120,6 +128,11 @@ exports.createOrder = async (req, res, next) => {
           address: address.trim(),
           postalCode: normalizedPostalCode,
           deliveryNotes: deliveryNotes?.trim() || null,
+          latitude: Number.isFinite(Number(latitude)) ? Number(latitude) : null,
+          longitude: Number.isFinite(Number(longitude)) ? Number(longitude) : null,
+          houseNumber: houseNumber?.trim() || null,
+          floor: floor?.trim() || null,
+          unit: unit?.trim() || null,
         },
       });
 
@@ -137,7 +150,12 @@ exports.createOrder = async (req, res, next) => {
           postalCode: normalizedPostalCode,
           deliveryNotes: deliveryNotes || null,
           shippingMethod,
-          shippingCost: 0,
+          shippingCost,
+          recipientLat: Number.isFinite(Number(latitude)) ? Number(latitude) : null,
+          recipientLon: Number.isFinite(Number(longitude)) ? Number(longitude) : null,
+          houseNumber: houseNumber?.trim() || null,
+          floor: floor?.trim() || null,
+          unit: unit?.trim() || null,
           orderItems: {
             create: orderItems,
           },
@@ -158,7 +176,7 @@ exports.createOrder = async (req, res, next) => {
         tax,
         total,
         shippingMethod,
-        shippingCost: 0,
+        shippingCost,
       },
     });
   } catch (error) {

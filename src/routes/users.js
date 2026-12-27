@@ -19,6 +19,11 @@ const updateProfileSchema = Joi.object({
     .allow("")
     .optional(),
   deliveryNotes: Joi.string().max(500).allow("").optional(),
+  latitude: Joi.number().min(-90).max(90).allow(null).optional(),
+  longitude: Joi.number().min(-180).max(180).allow(null).optional(),
+  houseNumber: Joi.string().trim().max(30).allow("").optional(),
+  floor: Joi.string().trim().max(30).allow("").optional(),
+  unit: Joi.string().trim().max(30).allow("").optional(),
 });
 
 const changePasswordSchema = Joi.object({

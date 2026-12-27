@@ -48,6 +48,11 @@ model User {
   city      String?
   postalCode String?
   deliveryNotes String?
+  latitude      Float?
+  longitude     Float?
+  houseNumber   String?
+  floor         String?
+  unit          String?
   role      Role     @default(USER)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -164,6 +169,11 @@ model Order {
   deliveryNotes      String?
   shippingMethod     String?
   shippingCost       Float       @default(0)
+  recipientLat       Float?
+  recipientLon       Float?
+  houseNumber        String?
+  floor              String?
+  unit               String?
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
 

@@ -18,8 +18,13 @@ const createOrderSchema = Joi.object({
     .pattern(/^[0-9۰-۹٠-٩]{10}$/)
     .required(),
   deliveryNotes: Joi.string().max(500).allow("").optional(),
+  latitude: Joi.number().min(-90).max(90).optional(),
+  longitude: Joi.number().min(-180).max(180).optional(),
+  houseNumber: Joi.string().trim().max(30).required(),
+  floor: Joi.string().trim().max(30).allow("").optional(),
+  unit: Joi.string().trim().max(30).allow("").optional(),
   shippingMethod: Joi.string()
-    .valid("TEHRAN_COURIER_COD", "POST", "TIPAX")
+    .valid("TIPAX", "PICKUP", "BAR", "CHAPAR")
     .required(),
 });
 

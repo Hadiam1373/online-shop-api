@@ -42,6 +42,11 @@ exports.updateProfile = async (req, res, next) => {
       address,
       postalCode,
       deliveryNotes,
+      latitude,
+      longitude,
+      houseNumber,
+      floor,
+      unit,
     } = req.body;
 
     // Check if email is already taken
@@ -68,6 +73,11 @@ exports.updateProfile = async (req, res, next) => {
         address: nullableValue(address),
         postalCode: nullableValue(postalCode),
         deliveryNotes: nullableValue(deliveryNotes),
+        latitude: latitude === undefined ? undefined : latitude,
+        longitude: longitude === undefined ? undefined : longitude,
+        houseNumber: nullableValue(houseNumber),
+        floor: nullableValue(floor),
+        unit: nullableValue(unit),
       },
       select: {
         id: true,
@@ -80,6 +90,11 @@ exports.updateProfile = async (req, res, next) => {
         address: true,
         postalCode: true,
         deliveryNotes: true,
+        latitude: true,
+        longitude: true,
+        houseNumber: true,
+        floor: true,
+        unit: true,
         role: true,
         createdAt: true,
         updatedAt: true,
