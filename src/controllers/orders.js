@@ -24,7 +24,16 @@ exports.createOrder = async (req, res, next) => {
       address,
       postalCode,
       deliveryNotes,
+      shippingMethod,
     } = req.body;
+
+    const isTehran = /^(تهران|tehran)$/i.test(province.trim());
+    if (isTehran && shippingMethod !== "TEHRAN_COURIER_COD") {
+      return res.status(400).json({ error: "برای تهران فقط پیک پس‌کرایه قابل انتخاب است." });
+    }
+    if (!isTehran && shippingMethod === "TEHRAN_COURIER_COD") {
+      return res.status(400).json({ error: "پیک فقط برای ارسال‌های تهران قابل انتخاب است." });
+    }
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -127,6 +136,8 @@ exports.createOrder = async (req, res, next) => {
           address,
           postalCode: normalizedPostalCode,
           deliveryNotes: deliveryNotes || null,
+          shippingMethod,
+          shippingCost: 0,
           orderItems: {
             create: orderItems,
           },
@@ -146,6 +157,8 @@ exports.createOrder = async (req, res, next) => {
         discount,
         tax,
         total,
+        shippingMethod,
+        shippingCost: 0,
       },
     });
   } catch (error) {

@@ -162,6 +162,8 @@ model Order {
   address            String?
   postalCode         String?
   deliveryNotes      String?
+  shippingMethod     String?
+  shippingCost       Float       @default(0)
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
 

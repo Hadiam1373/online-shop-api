@@ -1,0 +1,3 @@
+ALTER TABLE "orders"
+ADD COLUMN "shippingMethod" TEXT,
+ADD COLUMN "shippingCost" DOUBLE PRECISION NOT NULL DEFAULT 0;

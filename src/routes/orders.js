@@ -18,6 +18,9 @@ const createOrderSchema = Joi.object({
     .pattern(/^[0-9۰-۹٠-٩]{10}$/)
     .required(),
   deliveryNotes: Joi.string().max(500).allow("").optional(),
+  shippingMethod: Joi.string()
+    .valid("TEHRAN_COURIER_COD", "POST", "TIPAX")
+    .required(),
 });
 
 const updateOrderSchema = Joi.object({
