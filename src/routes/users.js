@@ -6,6 +6,11 @@ const userController = require("../controllers/users");
 
 const router = express.Router();
 
+const normalizePostalCode = (value) => value
+  .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+  .replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+  .replace(/\D/g, "");
+
 // Validation schemas
 const updateProfileSchema = Joi.object({
   email: Joi.string().email().allow("").optional(),
@@ -15,7 +20,13 @@ const updateProfileSchema = Joi.object({
   city: Joi.string().trim().max(100).allow("").optional(),
   address: Joi.string().trim().max(1000).allow("").optional(),
   postalCode: Joi.string()
-    .pattern(/^[0-9۰-۹٠-٩]{10}$/)
+    .custom((value, helpers) => {
+      const normalized = normalizePostalCode(value);
+      if (!/^\d{10}$/.test(normalized)) {
+        return helpers.message('"{{#label}}" must contain exactly 10 digits');
+      }
+      return normalized;
+    })
     .allow("")
     .optional(),
   deliveryNotes: Joi.string().max(500).allow("").optional(),

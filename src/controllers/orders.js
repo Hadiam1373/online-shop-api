@@ -2,13 +2,16 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
 const normalizeDigits = (value) => {
+  if (typeof value !== 'string') return '';
   const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
   const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
 
-  return value.replace(/[۰-۹٠-٩]/g, (digit) => {
-    const persianIndex = persianDigits.indexOf(digit);
-    return String(persianIndex === -1 ? arabicDigits.indexOf(digit) : persianIndex);
-  });
+  return value
+    .replace(/[۰-۹٠-٩]/g, (digit) => {
+      const persianIndex = persianDigits.indexOf(digit);
+      return String(persianIndex === -1 ? arabicDigits.indexOf(digit) : persianIndex);
+    })
+    .replace(/\D/g, '');
 };
 
 // Create order from cart
@@ -36,8 +39,26 @@ exports.createOrder = async (req, res, next) => {
       TIPAX: 20000,
       PICKUP: 0,
       BAR: 295000,
-      CHAPAR: 25000,
+      CHAPAR: 0,
     };
+    const normalizedCity = String(city || "")
+      .trim()
+      .replace(/[يى]/g, "ی")
+      .replace(/ك/g, "ک");
+    const isTehranCity =
+      normalizedCity === "تهران" ||
+      normalizedCity.toLowerCase() === "tehran";
+
+    if (isTehranCity && shippingMethod !== "CHAPAR") {
+      return res.status(400).json({
+        error: "برای شهر تهران فقط ارسال با پیک قابل انتخاب است.",
+      });
+    }
+    if (!isTehranCity && shippingMethod === "CHAPAR") {
+      return res.status(400).json({
+        error: "ارسال با پیک فقط برای شهر تهران در دسترس است.",
+      });
+    }
     const shippingCost = shippingCosts[shippingMethod];
     if (shippingCost === undefined) {
       return res.status(400).json({ error: "نحوه ارسال نامعتبر است." });
@@ -128,8 +149,16 @@ exports.createOrder = async (req, res, next) => {
           address: address.trim(),
           postalCode: normalizedPostalCode,
           deliveryNotes: deliveryNotes?.trim() || null,
-          latitude: Number.isFinite(Number(latitude)) ? Number(latitude) : null,
-          longitude: Number.isFinite(Number(longitude)) ? Number(longitude) : null,
+          latitude:
+            latitude !== null && latitude !== undefined && latitude !== '' &&
+            Number.isFinite(Number(latitude))
+              ? Number(latitude)
+              : null,
+          longitude:
+            longitude !== null && longitude !== undefined && longitude !== '' &&
+            Number.isFinite(Number(longitude))
+              ? Number(longitude)
+              : null,
           houseNumber: houseNumber?.trim() || null,
           floor: floor?.trim() || null,
           unit: unit?.trim() || null,
@@ -151,8 +180,16 @@ exports.createOrder = async (req, res, next) => {
           deliveryNotes: deliveryNotes || null,
           shippingMethod,
           shippingCost,
-          recipientLat: Number.isFinite(Number(latitude)) ? Number(latitude) : null,
-          recipientLon: Number.isFinite(Number(longitude)) ? Number(longitude) : null,
+          recipientLat:
+            latitude !== null && latitude !== undefined && latitude !== '' &&
+            Number.isFinite(Number(latitude))
+              ? Number(latitude)
+              : null,
+          recipientLon:
+            longitude !== null && longitude !== undefined && longitude !== '' &&
+            Number.isFinite(Number(longitude))
+              ? Number(longitude)
+              : null,
           houseNumber: houseNumber?.trim() || null,
           floor: floor?.trim() || null,
           unit: unit?.trim() || null,

@@ -6,6 +6,11 @@ const orderController = require("../controllers/orders");
 
 const router = express.Router();
 
+const normalizePostalCode = (value) => value
+  .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+  .replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+  .replace(/\D/g, "");
+
 // Validation schemas
 const createOrderSchema = Joi.object({
   couponCode: Joi.string().optional(),
@@ -15,11 +20,17 @@ const createOrderSchema = Joi.object({
   city: Joi.string().trim().min(2).max(100).required(),
   address: Joi.string().trim().min(5).max(1000).required(),
   postalCode: Joi.string()
-    .pattern(/^[0-9۰-۹٠-٩]{10}$/)
+    .custom((value, helpers) => {
+      const normalized = normalizePostalCode(value);
+      if (!/^\d{10}$/.test(normalized)) {
+        return helpers.message('"{{#label}}" must contain exactly 10 digits');
+      }
+      return normalized;
+    })
     .required(),
   deliveryNotes: Joi.string().max(500).allow("").optional(),
-  latitude: Joi.number().min(-90).max(90).optional(),
-  longitude: Joi.number().min(-180).max(180).optional(),
+  latitude: Joi.number().min(-90).max(90).allow(null).optional(),
+  longitude: Joi.number().min(-180).max(180).allow(null).optional(),
   houseNumber: Joi.string().trim().max(30).required(),
   floor: Joi.string().trim().max(30).allow("").optional(),
   unit: Joi.string().trim().max(30).allow("").optional(),

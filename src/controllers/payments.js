@@ -199,7 +199,7 @@ const renderPaymentResult = ({
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f7f8f2">
-    <meta http-equiv="refresh" content="6;url=${escapeHtml(returnUrl)}">
+    <meta http-equiv="refresh" content="1;url=${escapeHtml(returnUrl)}">
     <title>${escapeHtml(title)} | گل‌نوش</title>
     <style>
       :root { color-scheme: light; font-family: "Anjoman", "HarmonyOS Sans", Tahoma, sans-serif; }
@@ -255,9 +255,10 @@ const renderPaymentResult = ({
       <h1>${escapeHtml(title)}</h1>
       <p class="description">${escapeHtml(description)}</p>
       ${safeTrackingCode ? `<p class="tracking">کد پیگیری: <bdi>${safeTrackingCode}</bdi></p>` : ""}
-      <a class="button" href="${escapeHtml(returnUrl)}">${escapeHtml(buttonLabel || (success ? "بازگشت به فروشگاه" : "بازگشت به سبد خرید و تلاش دوباره"))}</a>
+      <a class="button" href="${escapeHtml(returnUrl)}">${escapeHtml(buttonLabel || (success ? "رفتن به سفارش‌های من" : "بازگشت به سبد خرید و تلاش دوباره"))}</a>
       <p class="hint">تا چند ثانیهٔ دیگر به صفحهٔ مربوطه منتقل می‌شوید.</p>
     </main>
+    ${success ? `<script>setTimeout(() => window.location.replace(${JSON.stringify(returnUrl).replace(/</g, "\\u003c")}), 100);</script>` : ""}
   </body>
 </html>`;
 };
@@ -674,7 +675,7 @@ exports.verifyZarinpalPayment = async (req, res, next) => {
           success: true,
           title: "پرداخت شما پیش‌تر تأیید شده است",
           description: "سفارش شما با موفقیت ثبت شده است. از خریدتان سپاسگزاریم.",
-          returnPath: "/products",
+          returnPath: `/user-dashboard/orders?orderId=${encodeURIComponent(order.id)}`,
           trackingCode: authority,
         }),
       );
@@ -710,7 +711,7 @@ exports.verifyZarinpalPayment = async (req, res, next) => {
           success: true,
           title: "پرداخت با موفقیت انجام شد",
           description: "سفارش شما ثبت شد و به‌زودی برای آماده‌سازی آن اقدام می‌کنیم.",
-          returnPath: "/products",
+          returnPath: `/user-dashboard/orders?orderId=${encodeURIComponent(order.id)}`,
           trackingCode: authority,
         }),
       );
