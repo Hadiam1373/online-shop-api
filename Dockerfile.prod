@@ -1,5 +1,5 @@
 # Production Dockerfile - Multi-stage build
-FROM node:20-alpine as dependencies
+FROM node:20-slim as dependencies
 
 WORKDIR /app
 
@@ -8,9 +8,11 @@ COPY package*.json ./
 RUN npm ci --only=production
 
 # Build stage (for TypeScript or if needed)
-FROM node:20-alpine as builder
+FROM node:20-slim as builder
 
 WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 
 COPY package*.json ./
 
@@ -18,18 +20,21 @@ RUN npm ci
 
 COPY . .
 
+RUN npx prisma generate
+
 # Test stage (optional)
 # RUN npm run test
 
 # Production stage
-FROM node:20-alpine
+FROM node:20-slim
 
 WORKDIR /app
 
-RUN apk add --no-cache dumb-init curl
+RUN apt-get update && apt-get install -y --no-install-recommends dumb-init curl openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 
 # Copy dependencies from dependencies stage
 COPY --from=dependencies /app/node_modules ./node_modules
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 
 # Copy package files
 COPY package*.json ./
@@ -39,8 +44,8 @@ COPY src ./src
 COPY prisma ./prisma
 
 # Create non-root user
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nodejs -u 1001 && \
+RUN groupadd --gid 1001 nodejs && \
+    useradd --uid 1001 --gid nodejs --create-home nodejs && \
     chown -R nodejs:nodejs /app
 
 USER nodejs
@@ -51,4 +56,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
   CMD curl -f http://localhost:5000/api/health || exit 1
 
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["npm", "start"]
+CMD ["sh", "-c", "npx prisma migrate deploy && npm start"]
