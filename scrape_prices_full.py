@@ -42,9 +42,17 @@ DISCOUNT_PERCENTAGE_SELECTOR = ".productPage__simpleDiscountPercentage"
 
 NAME_BAD_CHARS = "/\\|*#@~^<>{}[]=_" 
 
-LIST_CACHE = "list_cache.json"
-DETAIL_CACHE = "details_cache.json"
-LOG_FILE = "scrape_log.txt"
+SCRAPER_CACHE_DIR = os.getenv("SCRAPER_CACHE_DIR")
+if SCRAPER_CACHE_DIR:
+    scraper_cache_dir = Path(SCRAPER_CACHE_DIR)
+    scraper_cache_dir.mkdir(parents=True, exist_ok=True)
+    LIST_CACHE = str(scraper_cache_dir / "list_cache.json")
+    DETAIL_CACHE = str(scraper_cache_dir / "details_cache.json")
+    LOG_FILE = str(scraper_cache_dir / "scrape_log.txt")
+else:
+    LIST_CACHE = "list_cache.json"
+    DETAIL_CACHE = "details_cache.json"
+    LOG_FILE = "scrape_log.txt"
 DATABASE_SYNC_SCRIPT = Path(__file__).resolve().parent / "online-shop" / "scripts" / "sync-scraped-products.js"
 DATABASE_PROJECT_DIR = DATABASE_SYNC_SCRIPT.parent.parent
 

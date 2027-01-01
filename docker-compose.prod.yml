@@ -81,8 +81,9 @@ services:
       SCRAPER_SYNC_SECRET: ${SCRAPER_SYNC_SECRET:-local-scraper-secret}
       PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/chromium
       PLAYWRIGHT_NODEJS_PATH: /usr/local/bin/node
+      SCRAPER_CACHE_DIR: /tmp/scraper-cache
     volumes:
-      - .:/host-project:rw
+      - .:/host-project:ro
     ports:
       - '5000:5000'
     restart: always
