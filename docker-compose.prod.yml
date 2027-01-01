@@ -75,6 +75,14 @@ services:
       SALT_ROUNDS: 12
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://62.60.194.114:3000}
+      SCRAPER_ROOT: /host-project
+      PYTHON_EXECUTABLE: /usr/bin/python3
+      SCRAPER_SYNC_API_URL: http://127.0.0.1:5000/internal/product-sync/import
+      SCRAPER_SYNC_SECRET: ${SCRAPER_SYNC_SECRET:-local-scraper-secret}
+      PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/chromium
+      PLAYWRIGHT_NODEJS_PATH: /usr/local/bin/node
+    volumes:
+      - .:/host-project:rw
     ports:
       - '5000:5000'
     restart: always

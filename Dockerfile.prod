@@ -30,7 +30,15 @@ FROM node:20-slim
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends dumb-init curl openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    dumb-init curl openssl ca-certificates \
+    python3 python3-pip python3-venv chromium && \
+    python3 -m pip install --break-system-packages playwright && \
+    rm -rf /var/lib/apt/lists/*
+
+ENV PLAYWRIGHT_NODEJS_PATH=/usr/local/bin/node
+ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium
+ENV PYTHONUNBUFFERED=1
 
 # Copy dependencies from dependencies stage
 COPY --from=dependencies /app/node_modules ./node_modules
